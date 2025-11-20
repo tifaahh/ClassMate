@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4A90E2">
+    <meta name="description" content="ClassMate - Aplikasi manajemen tugas kuliah">
+    <title>ClassMate - Manajemen Tugas</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="manifest" href="#" id="manifest-placeholder">
+    
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #5AB9EA;
+            --bg-color: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-color: #2C3E50;
+            --text-muted: #7F8C8D;
+            --border-color: #E8EEF3;
+            --danger-color: #E74C3C;
+            --success-color: #2ECC71;
+            --warning-color: #F39C12;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-hover: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #5AB9EA;
+            --secondary-color: #4A90E2;
+            --bg-color: #1A1A2E;
+            --card-bg: #16213E;
+            --text-color: #EAEAEA;
+            --text-muted: #A0A0A0;
+            --border-color: #2E3A52;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-hover: 0 4px 16px rgba(0,0,0,0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 80px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .header small {
+            opacity: 0.9;
+        }
+
+        .container-custom {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .filter-section {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border-color);
+            background: transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .task-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .task-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .task-card.completed {
+            opacity: 0.7;
+            border-left-color: var(--success-color);
+        }
+
+        .task-card.deadline-today {
+            border-left-color: var(--danger-color);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+
+        .task-course {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .task-deadline {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge-deadline {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .badge-today {
+            background: #FFE5E5;
+            color: var(--danger-color);
+        }
+
+        .badge-upcoming {
+            background: #FFF4E5;
+            color: var(--warning-color);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-complete {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-edit {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-action:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 8px 20px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            background: rgba(74, 144, 226, 0.1);
+        }
+
+        .nav-item i {
+            font-size: 24px;
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-muted);
+            line-height: 1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+        }
+
+        .toast {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-hover);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.3s;
+            min-width: 280px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .settings-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        @media (max-width: 576px) {
+            .container-custom {
+                padding: 15px;
+            }
+
+            .task-card {
+                padding: 15px;
+            }
+
+            .filter-section {
+                padding: 12px;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+
+            .toast-container {
+                right: 10px;
+                left: 10px;
+            }
+
+            .toast {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="bi bi-journal-check"></i> ClassMate</h1>
+        <small>Kelola tugas kuliahmu dengan mudah</small>
+    </div>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page active">
+        <div class="container-custom">
+            <div class="filter-section">
+                <button class="filter-btn active" data-filter="all">Semua</button>
+                <button class="filter-btn" data-filter="ongoing">Ongoing</button>
+                <button class="filter-btn" data-filter="completed">Selesai</button>
+                <select class="form-control" id="sortSelect" style="width: auto; padding: 8px 16px; border-radius: 20px;">
+                    <option value="deadline">Deadline Terdekat</option>
+                    <option value="title">Judul A-Z</option>
+                    <option value="course">Mata Kuliah</option>
+                </select>
+            </div>
+
+            <div id="taskList"></div>
+        </div>
+
+        <button class="fab" onclick="openAddTaskModal()">
+            <i class="bi bi-plus"></i>
+        </button>
+    </div>
+
+    <!-- Settings Page -->
+    <div id="settingsPage" class="page">
+        <div class="container-custom">
+            <div class="settings-section">
+                <h5 style="margin-bottom: 20px; font-weight: 600;">⚙️ Pengaturan</h5>
+                
+                <div class="settings-item">
+                    <div>
+                        <div style="font-weight: 500;">Mode Gelap</div>
+                        <small style="color: var(--text-muted);">Aktifkan tema gelap</small>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-item">
+                    <div>
+                        <div style="font-weight: 500;">Export Data</div>
+                        <small style="color: var(--text-muted);">Unduh tugas sebagai JSON</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" onclick="exportData()">
+                        <i class="bi bi-download"></i> Export
+                    </button>
+                </div>
+
+                <div class="settings-item">
+                    <div>
+                        <div style="font-weight: 500;">Hapus Semua Data</div>
+                        <small style="color: var(--text-muted);">Reset aplikasi</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" onclick="clearAllData()">
+                        <i class="bi bi-trash"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h5 style="margin-bottom: 15px; font-weight: 600;">📊 Statistik</h5>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div style="text-align: center; padding: 15px; background: var(--bg-color); border-radius: 8px;">
+                        <div style="font-size: 28px; font-weight: 700; color: var(--primary-color);" id="totalTasks">0</div>
+                        <div style="font-size: 13px; color: var(--text-muted);">Total Tugas</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: var(--bg-color); border-radius: 8px;">
+                        <div style="font-size: 28px; font-weight: 700; color: var(--success-color);" id="completedTasks">0</div>
+                        <div style="font-size: 13px; color: var(--text-muted);">Selesai</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-section" style="text-align: center;">
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 5px;">ClassMate v1.0</p>
+                <p style="color: var(--text-muted); font-size: 12px;">Made with ❤️ for Students</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Tambah Tugas Baru</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                
+                <div class="form-group">
+                    <label class="form-label">📝 Judul Tugas</label>
+                    <input type="text" class="form-control" id="taskTitle" placeholder="Contoh: Essay Filsafat" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">📚 Mata Kuliah</label>
+                    <input type="text" class="form-control" id="taskCourse" placeholder="Contoh: Pengantar Filsafat" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">📅 Deadline</label>
+                    <input type="datetime-local" class="form-control" id="taskDeadline" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">📄 Detail / Catatan</label>
+                    <textarea class="form-control" id="taskDetail" placeholder="Tulis detail tugas, referensi, atau catatan penting..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <i class="bi bi-check-circle"></i> Simpan Tugas
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Detail Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Detail Tugas</h3>
+                <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div id="taskDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchPage('home')">
+            <i class="bi bi-house-door-fill"></i>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="openAddTaskModal()">
+            <i class="bi bi-plus-circle-fill"></i>
+            <span>Tambah</span>
+        </div>
+        <div class="nav-item" onclick="switchPage('settings')">
+            <i class="bi bi-gear-fill"></i>
+            <span>Settings</span>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data Storage
+        let tasks = JSON.parse(localStorage.getItem('classmate_tasks')) || [];
+        let currentFilter = 'all';
+        let currentSort = 'deadline';
+        let editingTaskId = null;
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            renderTasks();
+            updateStats();
+            setupEventListeners();
+            registerServiceWorker();
+            createManifest();
+        });
+
+        function setupEventListeners() {
+            // Filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentFilter = e.target.dataset.filter;
+                    renderTasks();
+                });
+            });
+
+            // Sort select
+            document.getElementById('sortSelect').addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                renderTasks();
+            });
+
+            // Task form
+            document.getElementById('taskForm').addEventListener('submit', handleTaskSubmit);
+
+            // Dark mode toggle
+            document.getElementById('darkModeToggle').addEventListener('change', toggleTheme);
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            let filteredTasks = [...tasks];
+
+            // Filter
+            if (currentFilter === 'ongoing') {
+                filteredTasks = filteredTasks.filter(t => !t.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTasks = filteredTasks.filter(t => t.completed);
+            }
+
+            // Sort
+            filteredTasks.sort((a, b) => {
+                if (currentSort === 'deadline') {
+                    return new Date(a.deadline) - new Date(b.deadline);
+                } else if (currentSort === 'title') {
+                    return a.title.localeCompare(b.title);
+                } else if (currentSort === 'course') {
+                    return a.course.localeCompare(b.course);
+                }
+            });
+
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <h4>Tidak ada tugas</h4>
+                        <p>Tambahkan tugas pertamamu sekarang!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            taskList.innerHTML = filteredTasks.map(task => {
+                const deadline = new Date(task.deadline);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const deadlineDate = new Date(deadline);
+                deadlineDate.setHours(0, 0, 0, 0);
+                const isToday = deadlineDate.getTime() === today.getTime();
+                const daysLeft = Math.ceil((deadline - new Date()) / (1000 * 60 * 60 * 24));
+
+                return `
+                    <div class="task-card ${task.completed ? 'completed' : ''} ${isToday ? 'deadline-today' : ''}" onclick="showTaskDetail('${task.id}')">
+                        <div class="task-header">
+                            <div style="flex: 1;">
+                                <div class="task-title">
+                                    ${task.completed ? '<i class="bi bi-check-circle-fill" style="color: var(--success-color);"></i> ' : ''}
+                                    ${task.title}
+                                </div>
+                                <div class="task-course">📚 ${task.course}</div>
+                                <div class="task-deadline">
+                                    <i class="bi bi-calendar-event"></i>
+                                    ${formatDate(task.deadline)}
+                                </div>
+                                ${isToday ? '<span class="badge-deadline badge-today">⚠️ DEADLINE HARI INI</span>' : ''}
+                                ${!task.completed && daysLeft > 0 && daysLeft <= 3 && !isToday ? '<span class="badge-deadline badge-upcoming">📌 ' + daysLeft + ' hari lagi</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="task-actions" onclick="event.stopPropagation()">
+                            ${!task.completed ? `
+                                <button class="btn-action btn-complete" onclick="toggleComplete('${task.id}')">
+                                    <i class="bi bi-check-circle"></i> Selesai
+                                </button>
+                            ` : `
+                                <button class="btn-action btn-complete" onclick="toggleComplete('${task.id}')" style="background: var(--text-muted);">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Batal
+                                </button>
+                            `}
+                            <button class="btn-action btn-edit" onclick="editTask('${task.id}')">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button class="btn-action btn-delete" onclick="deleteTask('${task.id}')">
+                                <i class="bi bi-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleTaskSubmit(e) {
+            e.preventDefault();
+
+            const task = {
+                id: editingTaskId || Date.now().toString(),
+                title: document.getElementById('taskTitle').value,
+                course: document.getElementById('taskCourse').value,
+                deadline: document.getElementById('taskDeadline').value,
+                detail: document.getElementById('taskDetail').value,
+                completed: editingTaskId ? tasks.find(t => t.id === editingTaskId).completed : false,
+                createdAt: editingTaskId ? tasks.find(t => t.id === editingTaskId).createdAt : new Date().toISOString()
+            };
+
+            if (editingTaskId) {
+                const index = tasks.findIndex(t => t.id === editingTaskId);
+                tasks[index] = task;
+                showToast('Tugas berhasil diperbarui!', 'success');
+            } else {
+                tasks.push(task);
+                showToast('Tugas berhasil ditambahkan!', 'success');
+            }
+
+            saveTasks();
+            closeModal();
+            renderTasks();
+            updateStats();
+        }
+
+        function openAddTaskModal() {
+            editingTaskId = null;
+            document.getElementById('modalTitle').textContent = 'Tambah Tugas Baru';
+            document.getElementById('taskForm').reset();
+            document.getElementById('taskId').value = '';
+            document.getElementById('taskModal').classList.add('show');
+        }
+
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            editingTaskId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Tugas';
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskCourse').value = task.course;
+            document.getElementById('taskDeadline').value = task.deadline;
+            document.getElementById('taskDetail').value = task.detail;
+            document.getElementById('taskModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('taskModal').classList.remove('show');
+            document.getElementById('taskForm').reset();
+            editingTaskId = null;
+        }
+
+        function toggleComplete(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+                updateStats();
+                showToast(task.completed ? 'Tugas ditandai selesai!' : 'Tugas dikembalikan ke ongoing', 'success');
+            }
+        }
+
+        function deleteTask(id) {
+            if (confirm('Yakin ingin menghapus tugas ini?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+                updateStats();
+                showToast('Tugas berhasil dihapus!', 'error');
+            }
+        }
+
+        function showTaskDetail(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            const deadline = new Date(task.deadline);
+            const content = `
+                <div style="padding: 10px 0;">
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 10px; color: var(--primary-color);">${task.title}</h4>
+                        <div style="display: flex; gap: 8px; align-items: center; color: var(--text-muted); margin-bottom: 8px;">
+                            <i class="bi bi-book"></i>
+                            <span>${task.course}</span>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center; color: var(--text-muted); margin-bottom: 8px;">
+                            <i class="bi bi-calendar-event"></i>
+                            <span>${formatDate(task.deadline)}</span>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center; margin-top: 12px;">
+                            <span style="padding: 6px 12px; background: ${task.completed ? 'var(--success-color)' : 'var(--warning-color)'}; color: white; border-radius: 20px; font-size: 12px; font-weight: 600;">
+                                ${task.completed ? '✓ Selesai' : '⏳ Ongoing'}
+                            </span>
+                        </div>
+                    </div>
+                    ${task.detail ? `
+                        <div style="padding: 15px; background: var(--bg-color); border-radius: 8px; margin-bottom: 20px;">
+                            <strong style="display: block; margin-bottom: 8px;">📝 Detail:</strong>
+                            <p style="margin: 0; white-space: pre-wrap; color: var(--text-color);">${task.detail}</p>
+                        </div>
+                    ` : ''}
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="btn-action btn-edit" onclick="closeDetailModal(); editTask('${task.id}')" style="flex: 1;">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                        <button class="btn-action btn-delete" onclick="closeDetailModal(); deleteTask('${task.id}')" style="flex: 1;">
+                            <i class="bi bi-trash"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('taskDetailContent').innerHTML = content;
+            document.getElementById('detailModal').classList.add('show');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('show');
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return date.toLocaleDateString('id-ID', options);
+        }
+
+        function saveTasks() {
+            localStorage.setItem('classmate_tasks', JSON.stringify(tasks));
+        }
+
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="bi bi-${type === 'success' ? 'check-circle-fill' : type === 'error' ? 'x-circle-fill' : 'info-circle-fill'}"></i>
+                <span>${message}</span>
+            `;
+            document.getElementById('toastContainer').appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            if (page === 'home') {
+                document.getElementById('homePage').classList.add('active');
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+            } else if (page === 'settings') {
+                document.getElementById('settingsPage').classList.add('active');
+                document.querySelectorAll('.nav-item')[2].classList.add('active');
+                updateStats();
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.getElementById('darkModeToggle').checked;
+            document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            localStorage.setItem('classmate_theme', isDark ? 'dark' : 'light');
+        }
+
+        function loadTheme() {
+            const theme = localStorage.getItem('classmate_theme') || 'light';
+            document.body.setAttribute('data-theme', theme);
+            document.getElementById('darkModeToggle').checked = theme === 'dark';
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(tasks, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `classmate_backup_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            showToast('Data berhasil diexport!', 'success');
+        }
+
+        function clearAllData() {
+            if (confirm('Yakin ingin menghapus SEMUA data? Tindakan ini tidak dapat dibatalkan!')) {
+                tasks = [];
+                saveTasks();
+                renderTasks();
+                updateStats();
+                showToast('Semua data berhasil dihapus!', 'info');
+            }
+        }
+
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    self.addEventListener('install', (e) => {
+                        e.waitUntil(
+                            caches.open('classmate-v1').then((cache) => {
+                                return cache.addAll(['/']);
+                            })
+                        );
+                    });
+
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(
+                            caches.match(e.request).then((response) => {
+                                return response || fetch(e.request);
+                            })
+                        );
+                    });
+                `;
+                
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                
+                navigator.serviceWorker.register(swUrl).then(() => {
+                    console.log('Service Worker registered');
+                }).catch((err) => {
+                    console.log('Service Worker registration failed:', err);
+                });
+            }
+        }
+
+        function createManifest() {
+            const manifest = {
+                name: 'ClassMate - Manajemen Tugas',
+                short_name: 'ClassMate',
+                description: 'Aplikasi manajemen tugas kuliah',
+                start_url: '/',
+                display: 'standalone',
+                background_color: '#4A90E2',
+                theme_color: '#4A90E2',
+                icons: [
+                    {
+                        src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%234A90E2" width="100" height="100" rx="20"/><text x="50" y="70" font-size="60" text-anchor="middle" fill="white">📚</text></svg>',
+                        sizes: '192x192',
+                        type: 'image/svg+xml'
+                    }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            document.getElementById('manifest-placeholder').setAttribute('href', manifestURL);
+        }
+
+        // Close modals on background click
+        document.getElementById('taskModal').addEventListener('click', (e) => {
+            if (e.target.id === 'taskModal') closeModal();
+        });
+
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') closeDetailModal();
+        });
+    </script>
+</body>
+</html>
